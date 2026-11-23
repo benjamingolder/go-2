@@ -1,195 +1,109 @@
-# GO
+# GO – Fahrzeugreservation
 
-**GO** is an internal vehicle rental system for Golders.ch. Employees can find, reserve, pick up, and return company vehicles.
+GO ist ein Schulprojekt für eine einfache Fahrzeugreservation. Die Anwendung
+zeigt Fahrzeuge an und ermöglicht Reservierungen, Stornierungen, Übernahmen
+und Rückgaben. Eine verfügbare Reservierung wird automatisch bestätigt.
 
-## Architecture
-
-```text
-Power Apps Code App
-        ↓
-Spring Boot API
-        ↓
-Microsoft Dataverse
-```
-
-All business logic is handled by the Spring Boot backend. The frontend does not access Dataverse directly.
-
-## Technologies
-
-### Frontend
-
-- Power Apps Code App
-- React
-- TypeScript
-- Vite
-- Node.js and npm
-
-### Backend
-
-- Java 21
-- Spring Boot
-- Maven
-- REST API
-- Swagger / OpenAPI
-
-### Platform
-
-- Azure Container Apps
-- Microsoft Dataverse
-- Microsoft Entra ID
-- GitHub
-
-## Project Structure
+## Einfacher Aufbau
 
 ```text
-golders-go/
-├── frontend/ # React / Power Apps Code App
-├── backend/ # Java / Spring Boot / Maven
-├── docs/ # Technical documentation
-├──.gitignore
-└── README.md
+React-Oberfläche → Spring-Boot-API → lokale H2-Dateidatenbank
 ```
 
-## Prerequisites
+- **Frontend:** React, TypeScript und Vite; die vorhandene Power-Apps-Code-App-
+  Vorlage bleibt für Local Play erhalten. Daten werden mit `fetch` und
+  React-Hooks geladen, ohne React Query.
+- **Backend:** Java 21, Spring Boot und Maven.
+- **Datenbank:** H2 speichert Daten lokal in `backend/data/`, auch nach einem
+  Neustart.
+- **API-Dokumentation:** Swagger UI.
 
-The following tools are required for local development:
+Die Anwendung ist eine **lokale Demo ohne Anmeldung**. Im Frontend werden
+alle Buchungen einem festen Demo-Benutzer zugeordnet. Ein für Tests möglicher
+HTTP-Header ist keine Authentifizierung; die Anwendung darf so nicht öffentlich
+oder mit echten personenbezogenen Daten betrieben werden. Das Backend bindet
+sich deshalb standardmässig nur an `127.0.0.1`.
 
-- Git
-- Visual Studio Code
-- Java 21
-- Node.js (LTS version)
-- npm
-- Power Apps CLI
-- Access to a Power Platform development environment
+Dataverse, Entra ID und Azure sind für diesen vereinfachten Schulprojekt-
+Umfang nicht eingebunden. Eine Veröffentlichung als Power App und eine echte
+Mehrbenutzer-Authentifizierung sind nicht Teil dieser Version.
 
-## Setup
+## Lokal starten
 
-### Clone the repository
+Voraussetzungen: Java 21, Node.js und npm. Das Backend und Frontend in zwei
+getrennten PowerShell-Terminals starten:
+
+**Terminal 1 – Backend**
 
 ```powershell
-git clone <REPOSITORY-URL>
-cd golders-go
-```
-
-### Install and start the backend
-
-The backend uses the Maven Wrapper included in the repository. A separate Maven installation is therefore usually not required.
-
-```powershell
-cd backend
+cd C:\Users\BenjaminGolder\Documents\Development\go-2\backend
 .\mvnw.cmd spring-boot:run
 ```
 
-The backend runs at the following address by default:
+Beim ersten Start werden drei Beispielfahrzeuge angelegt. Die API-
+Dokumentation ist danach unter <http://localhost:8080/swagger-ui.html>
+erreichbar.
 
-```text
-http://localhost:8080
-```
-
-### Install the frontend
+**Terminal 2 – Frontend**
 
 ```powershell
-cd frontend
-npm install
+cd C:\Users\BenjaminGolder\Documents\Development\go-2\frontend
+npm ci
+npm run dev
 ```
 
-The Power Apps tools only need to be installed globally once per computer:
+Öffne <http://localhost:3000>. Vite leitet die API-Aufrufe lokal an das
+Backend auf Port 8080 weiter. Zum Beenden beide Prozesse mit `Strg+C` stoppen.
+Falls `npm ci` unter Windows eine gesperrte Datei meldet, zuerst einen
+laufenden Frontend-Entwicklungsserver beenden und den Befehl erneut ausführen.
 
-```powershell
-npm install --global @microsoft/power-apps-cli
-npm install --global @microsoft/power-apps
-```
+**Optional: Power Apps Local Play.** Statt `npm run dev` im Frontend-Ordner
+`pa app run` starten. Dafür werden eine Power-Apps-Anmeldung und Zugang zur
+konfigurierten Umgebung benötigt. Öffne die angezeigte Local-Play-Adresse im
+angemeldeten Browserprofil. Dieser Weg wurde für die vereinfachte Version
+nicht mit einer echten Power-Apps-Umgebung geprüft.
 
-If this command already outputs a version, you can skip the two installation commands:
+## Geschäftsregeln
 
-```powershell
-pa --version
-```
+- Start muss vor Ende liegen. Zwei Reservierungen dürfen direkt
+  aneinandergrenzen.
+- Konfliktfreie Reservierungen werden automatisch bestätigt. Stornierte
+  Reservierungen blockieren den Zeitraum nicht.
+- Vor der Übernahme kann eine Reservierung storniert werden. Übernahme setzt
+  eine bestätigte Reservierung voraus; Rückgabe eine aktive.
+- Die Datenbank sperrt bei der Buchung den Fahrzeugdatensatz, damit zeitgleiche
+  Buchungen desselben Fahrzeugs nicht beide bestätigt werden.
 
-### Initialize the Power Apps Code App
+## Logging
 
-This step is only required if the project has not yet been connected to a Power Platform environment.
-
-```powershell
-pa app init --display-name "GO" --environment-id <ENVIRONMENT-ID>
-```
-
-### Start the frontend
-
-```powershell
-pa app run
-```
-
-Then open the displayed **Local Play** address in the same browser profile used to sign in to Power Apps.
+Spring Boot gibt Meldungen im Backend-Terminal aus. Bestätigungen,
+Stornierungen, Übernahmen und Rückgaben erscheinen als `INFO`; abgelehnte
+Anfragen als `WARN`. Die Meldungen enthalten keine Mitarbeiter- oder
+Reservierungsdaten. Es werden standardmässig keine Logdateien angelegt.
 
 ## Tests
 
-### Run backend tests
-
 ```powershell
-cd backend
+cd C:\Users\BenjaminGolder\Documents\Development\go-2\backend
 .\mvnw.cmd test
+
+cd C:\Users\BenjaminGolder\Documents\Development\go-2\frontend
+npm ci
+npm run build
+npm run lint
 ```
 
-The unit tests are located in:
+Das Backend enthält Unit- und API-Tests. Der bestehende ESLint-Lauf meldet
+drei Fast-Refresh-Regeln in mitgelieferten UI-/Theme-Dateien.
 
-```text
-backend/src/test/
-```
+## Code-Überblick
 
-The tests focus on business logic, especially:
-
-- Validating reservation time periods
-- Preventing overlapping reservations
-- Checking vehicle status
-- Cancelling reservations
-- Vehicle pickup and return
-- Allowed and disallowed status transitions
-
-### Frontend tests
-
-Frontend tests will be added later with Vitest and React Testing Library once the first business components and user flows have been implemented.
-
-## Configuration
-
-Local credentials and secrets must not be checked into the Git repository.
-
-These include:
-
-- Dataverse URL
-- Microsoft Entra tenant ID
-- Client ID
-- Client Secret
-- Local API URLs
-- Personal access tokens
-
-Use files such as `.env.example` or sample configurations with empty placeholders for required variables.
-
-## Documentation
-
-The technical documentation is located in the `docs/` directory.
-
-Planned content:
-
-- `architecture.md` – software architecture
-- `setup-guide.md` – installation and setup guide
-- `technologies.md` – technologies used
-- Swagger UI – REST API documentation
-
-## Deployment
-
-The Spring Boot backend will later be deployed to **Azure Container Apps**. The frontend will be published as a **Power Apps Code App**.
-
-Data is stored in Microsoft Dataverse. Backend access to Dataverse is secured using OAuth and Microsoft Entra ID.
-
-## Project Status
-
-The project is currently in its initial setup and planning phase.
-
-## Project
-
-Semester project: Vehicle rental system
-
-Project name: **GO**
-
-Company: **Golders.ch**
+- `backend/src/main/java/ch/golders/backend/domain`: Fahrzeug, Reservierung und
+  Repository-Schnittstellen.
+- `backend/src/main/java/ch/golders/backend/application`: Geschäftslogik.
+- `backend/src/main/java/ch/golders/backend/api`: REST-Endpunkte.
+- `backend/src/main/java/ch/golders/backend/infrastructure`: Speicherung und
+  Beispieldaten.
+- `backend/src/main/resources/schema.sql`: Tabellen für die lokale Datenbank.
+- `frontend/src/pages/home.tsx`: Oberfläche.
+- `frontend/src/lib/api.ts`: Aufrufe an die API.

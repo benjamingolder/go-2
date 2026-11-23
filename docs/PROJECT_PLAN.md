@@ -1,85 +1,33 @@
 # Projektplan GO
 
-## Projektziel
+## Ziel
 
-Firmeninternes Fahrzeugvermietungssystem für Golders.ch. Mitarbeitende können
-Firmenfahrzeuge finden, reservieren, übernehmen und zurückgeben.
+Ein einfach verständliches Schulprojekt zur Fahrzeugreservation: React für die
+Oberfläche, Spring Boot für die Geschäftslogik und eine lokale H2-Datenbank für
+die dauerhafte Speicherung. Die Anwendung ist eine lokale Demo ohne echte
+Anmeldung und nicht für den produktiven Einsatz bestimmt.
 
-- Semesterprojekt
-- Architektur: Power Apps Code App → Spring-Boot-API → Microsoft Dataverse
-- Die gesamte Geschäftslogik liegt im Spring-Boot-Backend
+## Umgesetzter Umfang
 
-## Aktueller Stand (2026-11-23)
+- Fahrzeugliste und Reservierungsformular
+- Automatische Bestätigung konfliktfreier Reservierungen
+- Anzeige der Demo-Reservierungen, Stornierung, Übernahme und Rückgabe
+- Prüfung von Zeiträumen, Überschneidungen und Statuswechseln
+- REST-API mit Swagger-Dokumentation und lokaler persistenter Datenbank
+- Unit- und API-Tests sowie Anleitung zum lokalen Start
 
-- ✅ Projektstruktur initialisiert (Frontend, Backend, Dokumentation)
-- ✅ Fachmodell definiert: `Vehicle`, `Employee`, `Reservation`
-  (siehe `architecture.puml`)
-- ✅ Frontend-Vorlage eingerichtet (React 19, Vite, Tailwind, shadcn/ui,
-  Router, React Query)
-- ✅ Backend-Grundgerüst eingerichtet (Spring Boot, Java 21, Maven)
-- ✅ **Domänenmodell implementiert**:
-  - Klassen: `Vehicle`, `Employee`, `Reservation`
-  - Aufzählungstypen: `VehicleStatus`, `FuelType`, `Role`, `ReservationStatus`
-  - Paketstruktur: `ch.golders.backend.domain`
-  - Unveränderliche Felder mit `final` (ausser Status)
-- ✅ **Mitarbeiterklasse verschlankt** (nur `entraId` und `role`;
-  Personendaten verbleiben in Entra ID)
-- ✅ Repository-Schnittstellen entworfen (siehe `repositories.puml`)
-- ✅ Repository-Schnittstellen in Java umgesetzt (`domain`)
-- ✅ In-Memory-Implementierungen der Repositories hinzugefügt (`infrastructure`)
-- ✅ Starttest zum Laden des Spring-Kontexts vorhanden
-- ✅ Reservierungszeiträume werden geprüft: Der Startzeitpunkt darf nicht nach
-  dem Endzeitpunkt liegen
-- ✅ `ReservationService.reserve(...)` prüft auf zeitliche Überschneidungen und
-  speichert die Reservierung über das Repository
-- ✅ Erster fachlicher Test für `ReservationService.reserve(...)`:
-  Eine konfliktfreie Reservierung wird im In-Memory-Repository gespeichert
-  und über ihre ID wiedergefunden
-- ✅ Weitere Tests prüfen, dass Überschneidungen abgelehnt werden, direkt
-  anschliessende Reservierungen erlaubt sind und stornierte Reservierungen
-  einen Zeitraum nicht blockieren
-- ✅ Tests decken auch teilweise Überschneidungen und gleichzeitige
-  Reservierungen für verschiedene Fahrzeuge ab
-- ✅ Reservierungsservice und In-Memory-Repository in Spring verdrahtet;
-  ein Spring-Test speichert eine Reservierung über den Service und findet
-  sie über das Repository wieder
-- ✅ In-Memory-Mitarbeiterrepository als Spring-Bean registriert
-- ⬜ Weitere fachliche Tests für den Reservierungsservice ergänzen
-- ⬜ Verhalten bei abgeschlossenen Reservierungen festlegen und umsetzen
-- ⬜ Fahrzeugstatus bei Reservierungen berücksichtigen
-- ⬜ Stornierung, Übernahme, Rückgabe und erlaubte Statuswechsel umsetzen
-- ⬜ REST-API
-- ⬜ Anbindung an Dataverse
-- ⬜ Das Frontend zeigt noch Demo-Inhalte
+## Für die Abgabe noch prüfen
 
-## Nächste Schritte
+- Fachliche Regeln und den tatsächlichen Pflichtumfang mit der Schule klären.
+- Lokalen Ablauf im Browser und gegebenenfalls Power Apps Local Play
+  vorführen; die Power-Apps-Umgebung wurde nicht verifiziert.
+- Code und Architektur selbst nachvollziehen und erklären können.
+- Dokumentation, Präsentation und persönliche Reflexion vorbereiten.
 
-1. **Backend: Geschäftslogik vervollständigen**
-   - Weitere fachliche Tests für Zeiträume, Überschneidungen und
-     Reservierungsstatus schreiben
-   - Festlegen, wie abgeschlossene Reservierungen bei Überschneidungen
-     berücksichtigt werden
-   - Fahrzeugstatus prüfen
-   - Stornierung, Übernahme, Rückgabe und zulässige Statuswechsel umsetzen
-2. **Backend: REST-API** und Swagger/OpenAPI
-3. **Dataverse-Anbindung** (Datenhaltung, OAuth über Entra ID)
-4. **Frontend: Fachliche Ansichten** (Fahrzeugliste, Reservierung usw.)
-5. **Bereitstellung** auf Azure Container Apps
+## Bewusst nicht im vereinfachten Umfang
 
-## Mögliche Erweiterungen (Aufgabenliste)
-
-- Vermietbarkeit pro Abteilung einschränken (Idee aus der Regelsammlung,
-  vorerst bewusst nicht umgesetzt – YAGNI)
-
-## Meilensteine
-
-| Meilenstein                              | Status                    |
-| ---------------------------------------- | ------------------------- |
-| Projektstruktur und Fachmodell           | ✅ abgeschlossen           |
-| Backend: Domänenmodell                   | ✅ abgeschlossen           |
-| Backend: Reservierungsservice            | 🔄 teilweise umgesetzt     |
-| Backend: Geschäftslogik mit Tests        | ⬜ offen                   |
-| Backend: REST-API                        | ⬜ offen                   |
-| Dataverse-Anbindung                      | ⬜ offen                   |
-| Frontend: Kernfunktionen                 | ⬜ offen                   |
-| Bereitstellung                           | ⬜ offen                   |
+Dataverse, Entra ID, Azure-Bereitstellung und eine echte
+Mehrbenutzer-Authentifizierung. Die ursprüngliche Cloud-Zielarchitektur kann
+später wieder aufgenommen werden, falls sie verpflichtend wird. Der Aufwand
+müsste dann neu geschätzt werden; die frühere Cloud-Restschätzung ist für den
+vereinfachten Umfang nicht aussagekräftig.

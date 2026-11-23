@@ -7,9 +7,13 @@ frontend/build/
 frontend/.env
 frontend/.env.local
 frontend/.env.*.local
+.env
+.env.*
+!.env.example
 
 # Backend – Maven / Spring Boot
 backend/target/
+backend/data/
 
 # Backend – lokale Konfiguration und Secrets
 backend/.env
@@ -32,4 +36,3 @@ backend/src/main/resources/application-local.yaml
 # Betriebssystem
 .DS_Store
 Thumbs.db
-

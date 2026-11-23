@@ -14,17 +14,17 @@ public class Reservation {
     public Reservation(String id, String reservationNumber, LocalDateTime startDateTime, LocalDateTime endDateTime,
             ReservationStatus status, Vehicle vehicle, Employee employee) {
 
-        if (startDateTime.isAfter(endDateTime)) {
+        if (startDateTime == null || endDateTime == null || !startDateTime.isBefore(endDateTime)) {
             throw new IllegalArgumentException("The start date and time must be before the end date and time.");
         }
 
-        this.id = id;
-        this.reservationNumber = reservationNumber;
+        this.id = java.util.Objects.requireNonNull(id);
+        this.reservationNumber = java.util.Objects.requireNonNull(reservationNumber);
         this.startDateTime = startDateTime;
         this.endDateTime = endDateTime;
-        this.status = status;
-        this.vehicle = vehicle;
-        this.employee = employee;
+        this.status = java.util.Objects.requireNonNull(status);
+        this.vehicle = java.util.Objects.requireNonNull(vehicle);
+        this.employee = java.util.Objects.requireNonNull(employee);
     }
 
     public String getId() {
@@ -53,5 +53,34 @@ public class Reservation {
 
     public Employee getEmployee() {
         return employee;
+    }
+
+    public void confirm() {
+        if (status != ReservationStatus.PROVISIONAL) {
+            throw new IllegalStateException("Only provisional reservations can be confirmed.");
+        }
+        status = ReservationStatus.CONFIRMED;
+    }
+
+    public void cancel() {
+        if (status == ReservationStatus.ACTIVE || status == ReservationStatus.COMPLETED
+                || status == ReservationStatus.CANCELLED) {
+            throw new IllegalStateException("This reservation cannot be cancelled.");
+        }
+        status = ReservationStatus.CANCELLED;
+    }
+
+    public void pickUp() {
+        if (status != ReservationStatus.CONFIRMED) {
+            throw new IllegalStateException("Only confirmed reservations can be picked up.");
+        }
+        status = ReservationStatus.ACTIVE;
+    }
+
+    public void complete() {
+        if (status != ReservationStatus.ACTIVE) {
+            throw new IllegalStateException("Only active reservations can be returned.");
+        }
+        status = ReservationStatus.COMPLETED;
     }
 }

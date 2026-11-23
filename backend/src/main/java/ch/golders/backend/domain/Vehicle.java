@@ -15,16 +15,16 @@ public class Vehicle {
     private VehicleStatus status;
 
     public Vehicle(String id, String make, String model, int seats, int doors, String transmission, String licensePlate, double payloadCapacity, double cargoVolume, FuelType fuelType) {
-        this.id = id;
-        this.make = make;
-        this.model = model;
+        this.id = java.util.Objects.requireNonNull(id);
+        this.make = java.util.Objects.requireNonNull(make);
+        this.model = java.util.Objects.requireNonNull(model);
         this.seats = seats;
         this.doors = doors;
-        this.transmission = transmission;
-        this.licensePlate = licensePlate;
+        this.transmission = java.util.Objects.requireNonNull(transmission);
+        this.licensePlate = java.util.Objects.requireNonNull(licensePlate);
         this.payloadCapacity = payloadCapacity;
         this.cargoVolume = cargoVolume;
-        this.fuelType = fuelType;
+        this.fuelType = java.util.Objects.requireNonNull(fuelType);
         this.status = VehicleStatus.AVAILABLE;
     }
 
@@ -72,4 +72,7 @@ public class Vehicle {
         return status;
     }
 
+    public void setStatus(VehicleStatus status) {
+        this.status = java.util.Objects.requireNonNull(status);
+    }
 }

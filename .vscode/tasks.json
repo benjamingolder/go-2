@@ -1,0 +1,19 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "GO Backend starten",
+			"type": "shell",
+			"command": "Set-Location 'C:\\Users\\BenjaminGolder\\Documents\\Development\\go-2\\backend'; .\\mvnw.cmd spring-boot:run",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "GO Frontend starten",
+			"type": "shell",
+			"command": "Set-Location 'C:\\Users\\BenjaminGolder\\Documents\\Development\\go-2\\frontend'; npm run dev",
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

@@ -19,6 +19,11 @@ public class InMemoryVehicleRepository implements VehicleRepository {
     }
 
     @Override
+    public Vehicle findByIdForUpdate(String id) {
+        return findById(id);
+    }
+
+    @Override
     public List<Vehicle> findAll() {
         return new ArrayList<>(vehicles.values());
     }
